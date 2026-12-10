@@ -1,6 +1,6 @@
-# azca — amazon.ca helpers via Jasper's own Chrome (mini 6)
+# azca — amazon.ca helpers via your own signed-in Chrome (macOS)
 
-All scripts drive the signed-in Google Chrome with AppleScript `execute javascript`
+All scripts drive your signed-in Google Chrome with AppleScript `execute javascript`
 (Chrome: View > Developer > "Allow JavaScript from Apple Events" must be on; it can turn itself off).
 
 | Script | What it does |

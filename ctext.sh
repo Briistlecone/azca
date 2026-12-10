@@ -1,5 +1,5 @@
 #!/bin/zsh
-# usage: ctext.sh URL [maxchars] [wait]  -> prints page innerText from Jasper's Chrome (new tab, closed after)
+# usage: ctext.sh URL [maxchars] [wait]  -> prints page innerText from your Chrome (new tab, closed after)
 osascript - "$1" "${2:-6000}" "${3:-8}" <<'AS' 2>&1
 on run argv
 tell application "Google Chrome"

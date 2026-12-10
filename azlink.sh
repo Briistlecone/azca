@@ -1,11 +1,11 @@
 #!/bin/zsh
-# Amazon Associates link for a product, through Jasper's own Chrome (signed in to amazon.ca + Associates).
+# Amazon Associates link for a product, through your own Chrome (signed in to amazon.ca + Associates).
 # usage:
 #   azlink.sh ASIN|amazon-url ...     -> title | short amzn.to link | full tagged link
 #   azlink.sh --orders "query"        -> ASIN | title of matching items in Your Orders
 # Needs Chrome running with a window and View > Developer > "Allow JavaScript from Apple Events" on.
 # The tracking ID is read from the page's SiteStripe bar (not hard-coded); the short link comes from
-# SiteStripe's own endpoint /associates/sitestripe/getShortUrl, called inside the page with his cookies.
+# SiteStripe's own endpoint /associates/sitestripe/getShortUrl, called inside the page with your cookies.
 
 run_js_page() {  # $1 url, $2 js that sets window.__r (may be async), $3 wait seconds
 osascript - "$1" "$2" "$3" <<'AS'
