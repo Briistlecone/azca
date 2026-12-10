@@ -7,7 +7,47 @@
 # The tracking ID is read from the page's SiteStripe bar (not hard-coded); the short link comes from
 # SiteStripe's own endpoint /associates/sitestripe/getShortUrl, called inside the page with your cookies.
 
+# Which Chrome profile holds the Associates sign-in: AZ_ACCOUNT=<google account email> (matched against
+# Chrome's Local State) or AZ_PROFILE=<profile dir, e.g. "Profile 1">. Neither set: use the front window.
+[[ -z "${AZ_ACCOUNT+x}" && -f ~/.config/azca/account ]] && AZ_ACCOUNT=$(<~/.config/azca/account)   # local, untracked: the Google account whose Chrome profile has the Associates sign-in
+CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+if [[ -z "$AZ_PROFILE" && -n "$AZ_ACCOUNT" ]]; then
+  AZ_PROFILE=$(python3 -c '
+import json,os,sys
+s=json.load(open(os.path.expanduser("~/Library/Application Support/Google/Chrome/Local State")))
+print(next((k for k,v in s["profile"]["info_cache"].items() if v.get("user_name","").lower()==sys.argv[1].lower()),""))' "$AZ_ACCOUNT")
+  [[ -z "$AZ_PROFILE" ]] && { echo "no Chrome profile signed in as $AZ_ACCOUNT" >&2; exit 2; }
+fi
+
 run_js_page() {  # $1 url, $2 js that sets window.__r (may be async), $3 wait seconds
+if [[ -n "$AZ_PROFILE" ]]; then
+  # Chrome is already running: this hands the URL to that profile's window as a new, active tab.
+  "$CHROME_BIN" --profile-directory="$AZ_PROFILE" "$1" >/dev/null 2>&1 &
+  sleep 1
+  osascript - "$1" "$2" "$3" <<'AS'
+on run argv
+tell application "Google Chrome"
+  delay 6
+  set t to missing value
+  repeat with w in windows
+    set tb to active tab of w
+    -- match on the path after "https://www.amazon.ca/" (amazon may add a /Title/ prefix before dp/ASIN)
+    if (URL of tb) contains (text 24 thru -1 of (item 1 of argv)) then
+      set t to tb
+      exit repeat
+    end if
+  end repeat
+  if t is missing value then return "NO TAB: Chrome did not open the page in the chosen profile"
+  execute t javascript (item 2 of argv)
+  delay ((item 3 of argv) as number)
+  set r to execute t javascript "window.__r || 'NO RESULT'"
+  close t
+  return r
+end tell
+end run
+AS
+  return
+fi
 osascript - "$1" "$2" "$3" <<'AS'
 on run argv
 tell application "Google Chrome"
